@@ -99,13 +99,14 @@ const d = computed(() => entry.data.value?.details ?? {})
     <section class="card overflow-hidden">
       <div class="overflow-x-auto">
         <table class="table min-w-[800px]">
-          <thead><tr><th class="w-20">ID</th><th class="w-44">{{ t('logs.col.date') }}</th><th class="w-48">{{ t('logs.col.action') }}</th><th>{{ t('logs.col.details') }}</th><th class="w-28">{{ t('logs.col.status') }}</th></tr></thead>
-          <tbody v-if="logs.isLoading.value"><tr v-for="i in 8" :key="i"><td colspan="5"><SkeletonBlock class="h-8" /></td></tr></tbody>
+          <thead><tr><th class="w-20">ID</th><th class="w-44">{{ t('logs.col.date') }}</th><th class="w-48">{{ t('logs.col.action') }}</th><th class="w-56">{{ t('logs.col.user') }}</th><th>{{ t('logs.col.details') }}</th><th class="w-28">{{ t('logs.col.status') }}</th></tr></thead>
+          <tbody v-if="logs.isLoading.value"><tr v-for="i in 8" :key="i"><td colspan="6"><SkeletonBlock class="h-8" /></td></tr></tbody>
           <tbody v-else>
             <tr v-for="l in logs.data.value?.items" :key="l.id" class="cursor-pointer" :class="openId === l.id && '!bg-accent-soft/50'" tabindex="0" @click="openId = l.id" @keydown.enter="openId = l.id">
               <td class="mono text-muted">#{{ l.id }}</td>
               <td class="mono">{{ formatDateTime(l.created_at) }}</td>
               <td><span class="flex items-center gap-2"><span class="icon text-[18px] text-ink-variant">{{ actionIcon(l.action) }}</span>{{ actionLabel(l.action) }}</span></td>
+              <td class="mono max-w-[220px] truncate text-ink-variant" :title="l.actor ?? ''">{{ l.actor ?? '—' }}</td>
               <td class="max-w-[480px] truncate">{{ l.summary }}</td>
               <td><span :class="statusBadge(l.status)">{{ t(`logs.status.${l.status}`) }}</span></td>
             </tr>
@@ -124,7 +125,7 @@ const d = computed(() => entry.data.value?.details ?? {})
             <span :class="statusBadge(entry.data.value.status)">{{ t(`logs.status.${entry.data.value.status}`) }}</span>
           </div>
           <h2 class="flex items-center gap-2 text-headline-sm"><span class="icon">{{ actionIcon(entry.data.value.action) }}</span>{{ actionLabel(entry.data.value.action) }}</h2>
-          <p class="text-body-sm text-ink-variant">{{ formatDateTime(entry.data.value.created_at) }}</p>
+          <p class="text-body-sm text-ink-variant">{{ formatDateTime(entry.data.value.created_at) }}<template v-if="entry.data.value.actor"> · <span class="mono">{{ entry.data.value.actor }}</span></template></p>
         </div>
       </template>
       <div v-if="entry.data.value" class="space-y-5 p-6">

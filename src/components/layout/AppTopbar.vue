@@ -4,6 +4,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { useActivateConnection, useConnections } from '@/stores/connections'
 import { useTheme } from '@/stores/theme'
+import { useAuth } from '@/stores/auth'
 import { useToasts } from '@/stores/toast'
 import { errorMessage } from '@/api/client'
 import { hostOf } from '@/lib/format'
@@ -17,6 +18,8 @@ const connections = useConnections()
 const activate = useActivateConnection()
 const theme = useTheme()
 const toasts = useToasts()
+const auth = useAuth()
+const initials = computed(() => (auth.user?.name ?? '?').split(/s+/).slice(0, 2).map((w) => w[0]).join('').toUpperCase())
 const switching = ref(false)
 
 const crumb = computed(() => t((route.meta.title as string) ?? 'nav.dashboard'))
@@ -99,6 +102,36 @@ const themeIcon = computed(() => ({ light: 'light_mode', dark: 'dark_mode', syst
       <button class="icon-btn hidden sm:inline-flex" :aria-label="t('palette.open')" :title="t('palette.open') + ' (Ctrl K)'" @click="emit('open-palette')">
         <span class="icon">keyboard_command_key</span>
       </button>
+      <DropdownMenu v-if="auth.user" align="right" width="w-72">
+        <template #trigger="{ toggle, open }">
+          <button
+            class="flex h-9 w-9 items-center justify-center rounded-full bg-accent-soft text-body-sm font-semibold text-accent hover:ring-2 hover:ring-accent/40"
+            :aria-expanded="open"
+            aria-haspopup="menu"
+            :aria-label="t('auth.userMenu', { name: auth.user.name })"
+            @click="toggle"
+          >
+            {{ initials }}
+          </button>
+        </template>
+        <template #default="{ close }">
+          <div class="border-b border-border px-4 py-3">
+            <p class="truncate text-title-md">{{ auth.user.name }}</p>
+            <p class="mono truncate text-muted">{{ auth.user.email }}</p>
+            <span class="mt-1 inline-block" :class="auth.isAdmin ? 'badge-accent' : 'badge-neutral'">{{ t(`users.role.${auth.user.role}`) }}</span>
+          </div>
+          <button class="flex w-full items-center gap-2 px-4 py-2 text-left text-body-sm hover:bg-surface-low" role="menuitem" @click="router.push('/account'); close()">
+            <span class="icon text-[18px]">account_circle</span>{{ t('nav.account') }}
+          </button>
+          <button v-if="auth.isAdmin" class="flex w-full items-center gap-2 px-4 py-2 text-left text-body-sm hover:bg-surface-low" role="menuitem" @click="router.push('/users'); close()">
+            <span class="icon text-[18px]">group</span>{{ t('nav.users') }}
+          </button>
+          <div class="my-1 border-t border-border" />
+          <button class="flex w-full items-center gap-2 px-4 py-2 text-left text-body-sm text-danger hover:bg-surface-low" role="menuitem" @click="auth.logout()">
+            <span class="icon text-[18px]">logout</span>{{ t('auth.logout') }}
+          </button>
+        </template>
+      </DropdownMenu>
     </div>
   </header>
 </template>

@@ -15,6 +15,8 @@ import type {
   Plugin,
   Revision,
   UsageScanInfo,
+  AuthStatus,
+  User,
   UploadFolders,
   UploadItem,
   UploadsSource,
@@ -22,6 +24,17 @@ import type {
 } from './types'
 
 export const http = axios.create({ baseURL: '/', timeout: 60_000 })
+
+/** Called when the API answers 401 (session ended). Set by the auth store. */
+let onUnauthorized: (() => void) | null = null
+export function setUnauthorizedHandler(fn: () => void) {
+  onUnauthorized = fn
+}
+http.interceptors.response.use(undefined, (err) => {
+  const url: string = err?.config?.url ?? ''
+  if (err?.response?.status === 401 && !url.startsWith('/api/auth/')) onUnauthorized?.()
+  return Promise.reject(err)
+})
 
 /** Turn FastAPI / network errors into one readable message. */
 export function errorMessage(err: unknown): string {
@@ -86,6 +99,24 @@ const data = <T>(p: Promise<{ data: T }>) => p.then((r) => r.data)
 
 export const api = {
   health: () => data<{ status: string; mock_wp: boolean }>(http.get('/api/health')),
+
+  auth: {
+    status: () => data<AuthStatus>(http.get('/api/auth/status')),
+    me: () => data<User>(http.get('/api/auth/me')),
+    login: (body: { email: string; password: string; remember: boolean }) => data<{ user: User }>(http.post('/api/auth/login', body)),
+    register: (body: { name: string; email: string; password: string }) =>
+      data<{ user: User; status: User['status']; logged_in: boolean }>(http.post('/api/auth/register', body)),
+    logout: () => data<{ ok: boolean }>(http.post('/api/auth/logout')),
+    updateMe: (body: { name: string }) => data<User>(http.patch('/api/auth/me', body)),
+    changePassword: (body: { current_password: string; new_password: string }) => data<{ ok: boolean }>(http.post('/api/auth/me/password', body)),
+  },
+
+  users: {
+    list: () => data<{ items: User[]; pending: number }>(http.get('/api/users')),
+    update: (id: number, body: Partial<Pick<User, 'name' | 'role'>> & { status?: 'active' | 'disabled' }) => data<User>(http.patch(`/api/users/${id}`, body)),
+    resetPassword: (id: number, new_password: string) => data<{ ok: boolean }>(http.post(`/api/users/${id}/password`, { new_password })),
+    remove: (id: number) => http.delete(`/api/users/${id}`),
+  },
 
   connections: {
     list: () => data<Connection[]>(http.get('/api/connections')),

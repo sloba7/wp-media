@@ -3,7 +3,8 @@ import { computed, nextTick, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { api, download, errorMessage } from '@/api/client'
-import { NAV } from '@/router'
+import { ADMIN_NAV, NAV } from '@/router'
+import { useAuth } from '@/stores/auth'
 import { useConnections } from '@/stores/connections'
 import { useTheme } from '@/stores/theme'
 import { useToasts } from '@/stores/toast'
@@ -26,8 +27,10 @@ interface Cmd {
   run: () => void | Promise<void>
 }
 
+const auth = useAuth()
 const commands = computed<Cmd[]>(() => [
-  ...NAV.map((n) => ({ id: `nav-${n.name}`, label: t(n.label), icon: n.icon, group: t('palette.goTo'), run: () => void router.push(n.path) })),
+  ...[...NAV, ...(auth.isAdmin ? ADMIN_NAV : []), { name: 'account', path: '/account', icon: 'account_circle', label: 'nav.account' }].map((n) => ({ id: `nav-${n.name}`, label: t(n.label), icon: n.icon, group: t('palette.goTo'), run: () => void router.push(n.path) })),
+  { id: 'logout', label: t('auth.logout'), icon: 'logout', group: t('palette.actions'), run: () => auth.logout() },
   {
     id: 'sync',
     label: t('palette.syncMedia'),

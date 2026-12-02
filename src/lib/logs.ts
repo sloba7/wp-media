@@ -14,6 +14,13 @@ export const ACTION_ICONS: Record<string, string> = {
   duplicate_check: 'content_copy',
   uploads_inventory: 'folder_open',
   uploads_source: 'cloud',
+  user_registered: 'person_add',
+  user_login: 'login',
+  user_approved: 'how_to_reg',
+  user_updated: 'manage_accounts',
+  user_password_changed: 'key',
+  user_password_reset: 'lock_reset',
+  user_deleted: 'person_remove',
 }
 
 export const actionIcon = (action: string) => ACTION_ICONS[action] ?? 'receipt_long'

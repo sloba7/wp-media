@@ -1,10 +1,18 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { NAV } from '@/router'
+import { useQuery } from '@tanstack/vue-query'
+import { ADMIN_NAV, NAV } from '@/router'
+import { api } from '@/api/client'
+import { useAuth } from '@/stores/auth'
 
 defineProps<{ open: boolean }>()
 const emit = defineEmits<{ close: []; 'open-palette': [] }>()
 const { t } = useI18n()
+const auth = useAuth()
+// Administrators see how many accounts wait for approval.
+const users = useQuery({ queryKey: ['users'], queryFn: api.users.list, enabled: computed(() => auth.isAdmin), refetchInterval: 60_000 })
+const pending = computed(() => users.data.value?.pending ?? 0)
 </script>
 
 <template>
@@ -34,6 +42,20 @@ const { t } = useI18n()
         <span class="icon">{{ item.icon }}</span>
         <span>{{ t(item.label) }}</span>
       </RouterLink>
+      <template v-if="auth.isAdmin">
+        <p class="eyebrow px-3 pb-1 pt-4">{{ t('nav.admin') }}</p>
+        <RouterLink
+          v-for="item in ADMIN_NAV"
+          :key="item.name"
+          :to="item.path"
+          class="flex items-center gap-3 rounded-lg px-3 py-2 text-body-md text-ink-variant transition-colors hover:bg-surface-low hover:text-ink"
+          exact-active-class="!bg-surface-low !text-ink font-semibold"
+        >
+          <span class="icon">{{ item.icon }}</span>
+          <span>{{ t(item.label) }}</span>
+          <span v-if="pending" class="badge-warning ml-auto" :title="t('users.pendingCount', { n: pending })">{{ pending }}</span>
+        </RouterLink>
+      </template>
     </nav>
     <div class="border-t border-border p-3">
       <button

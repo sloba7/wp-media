@@ -238,6 +238,7 @@ export interface AuditLog {
   entity_id: string | null
   summary: string | null
   status: 'success' | 'partial' | 'failed' | 'running'
+  actor: string | null
   created_at: string
   details?: Record<string, any>
 }
@@ -250,6 +251,7 @@ export interface AppSettings {
   category_taxonomy: string
   category_image_strategy: 'auto' | 'plugin_endpoint' | 'term_meta'
   category_image_meta_key: string
+  allow_registration: boolean
   limits: {
     csv_max_bytes: number
     csv_max_rows: number
@@ -326,4 +328,19 @@ export interface UploadItem {
   detail: string | null
   media_id: number | null
   url: string | null
+}
+
+export interface User {
+  id: number
+  email: string
+  name: string
+  role: 'admin' | 'user'
+  status: 'active' | 'pending' | 'disabled'
+  created_at: string
+  last_login_at: string | null
+}
+
+export interface AuthStatus {
+  has_users: boolean
+  registration_open: boolean
 }

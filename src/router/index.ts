@@ -1,4 +1,5 @@
 import { createRouter, createWebHistory } from 'vue-router'
+import { useAuth } from '@/stores/auth'
 
 export const NAV = [
   { name: 'dashboard', path: '/', icon: 'dashboard', label: 'nav.dashboard', shortcut: 'g d' },
@@ -10,6 +11,9 @@ export const NAV = [
   { name: 'logs', path: '/logs', icon: 'receipt_long', label: 'nav.logs', shortcut: 'g l' },
   { name: 'settings', path: '/settings', icon: 'settings', label: 'nav.settings', shortcut: 'g s' },
 ] as const
+
+/** Only shown to administrators. */
+export const ADMIN_NAV = [{ name: 'users', path: '/users', icon: 'group', label: 'nav.users', shortcut: '' }] as const
 
 export const router = createRouter({
   history: createWebHistory(),
@@ -23,6 +27,32 @@ export const router = createRouter({
     { path: '/logs', name: 'logs', component: () => import('@/views/AuditLogView.vue'), meta: { title: 'nav.logs' } },
     { path: '/audit-log', redirect: '/logs' },
     { path: '/settings', name: 'settings', component: () => import('@/views/SettingsView.vue'), meta: { title: 'nav.settings' } },
+    { path: '/login', name: 'login', component: () => import('@/views/LoginView.vue'), meta: { title: 'auth.loginTitle', public: true } },
+    { path: '/register', name: 'register', component: () => import('@/views/RegisterView.vue'), meta: { title: 'auth.registerTitle', public: true } },
+    { path: '/account', name: 'account', component: () => import('@/views/AccountView.vue'), meta: { title: 'nav.account' } },
+    { path: '/users', name: 'users', component: () => import('@/views/UsersView.vue'), meta: { title: 'nav.users', admin: true } },
     { path: '/:pathMatch(.*)*', name: 'not-found', component: () => import('@/views/NotFoundView.vue'), meta: { title: 'common.notFound' } },
   ],
+})
+
+/** Only same-site paths are accepted as a redirect target after login. */
+export function safeRedirect(value: unknown): string {
+  return typeof value === 'string' && value.startsWith('/') && !value.startsWith('//') ? value : '/'
+}
+
+router.beforeEach(async (to) => {
+  const auth = useAuth()
+  if (!auth.checked) {
+    try {
+      await auth.check()
+    } catch {
+      /* backend not reachable: the login page shows the error */
+    }
+  }
+  if (to.meta.public) {
+    return auth.user ? safeRedirect(to.query.redirect) : true
+  }
+  if (!auth.user) return { name: 'login', query: to.fullPath !== '/' ? { redirect: to.fullPath } : {} }
+  if (to.meta.admin && !auth.isAdmin) return { name: 'dashboard' }
+  return true
 })

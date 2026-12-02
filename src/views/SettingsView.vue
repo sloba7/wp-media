@@ -7,6 +7,7 @@ import { api, errorMessage } from '@/api/client'
 import type { AppSettings, Connection, ConnectionTestResult } from '@/api/types'
 import { useActivateConnection, useConnections } from '@/stores/connections'
 import { useTheme } from '@/stores/theme'
+import { useAuth } from '@/stores/auth'
 import { useToasts } from '@/stores/toast'
 import { formatBytes, formatNumber, timeAgo } from '@/lib/format'
 import PageHeader from '@/components/PageHeader.vue'
@@ -22,11 +23,12 @@ const activate = useActivateConnection()
 const theme = useTheme()
 const toasts = useToasts()
 const qc = useQueryClient()
+const auth = useAuth()
 
 const settings = useQuery({ queryKey: ['settings'], queryFn: api.settings.get })
 
 // ---- connections
-const modalOpen = ref(route.query.new === '1')
+const modalOpen = ref(route.query.new === '1' && auth.isAdmin)
 const editing = ref<Connection | null>(null)
 watch(
   () => route.query.new,
@@ -100,6 +102,7 @@ const form = reactive<Editable>({
   category_taxonomy: 'categories',
   category_image_strategy: 'auto',
   category_image_meta_key: 'thumbnail_id',
+  allow_registration: true,
 })
 watch(
   () => settings.data.value,
@@ -133,13 +136,13 @@ const limits = computed(() => settings.data.value?.limits)
   <div class="space-y-10">
     <section>
       <PageHeader :eyebrow="t('settings.connectionsEyebrow')" :title="t('settings.connectionsTitle')">
-        <template #actions>
+        <template v-if="auth.isAdmin" #actions>
           <button class="btn-primary" @click="openNew"><span class="icon">add</span>{{ t('connections.new') }}</button>
         </template>
       </PageHeader>
       <div v-if="connections.loaded && !connections.items.length" class="card">
         <EmptyState icon="link_off" :title="t('settings.noConnections')" :text="t('settings.noConnectionsText')">
-          <button class="btn-primary" @click="openNew"><span class="icon">add_link</span>{{ t('noConnection.cta') }}</button>
+          <button v-if="auth.isAdmin" class="btn-primary" @click="openNew"><span class="icon">add_link</span>{{ t('noConnection.cta') }}</button>
         </EmptyState>
       </div>
       <div v-else class="grid gap-4 lg:grid-cols-2">
@@ -166,8 +169,8 @@ const limits = computed(() => settings.data.value?.limits)
           <div class="mt-4 flex flex-wrap gap-2">
             <button class="btn-soft btn-sm" :disabled="testResults[c.id]?.loading" @click="test(c)"><span class="icon text-[18px]" :class="{ 'animate-spin': testResults[c.id]?.loading }">bolt</span>{{ t('connections.test') }}</button>
             <button v-if="!c.is_active" class="btn-sm btn bg-accent-soft text-accent hover:bg-surface-container" @click="makeActive(c)"><span class="icon text-[18px]">check_circle</span>{{ t('connections.setActive') }}</button>
-            <button class="btn-soft btn-sm" @click="openEdit(c)"><span class="icon text-[18px]">edit</span>{{ t('common.edit') }}</button>
-            <button class="btn-danger-soft btn-sm ml-auto" @click="toDelete = c; deleteConfirm = ''"><span class="icon text-[18px]">delete</span>{{ t('common.delete') }}</button>
+            <button v-if="auth.isAdmin" class="btn-soft btn-sm" @click="openEdit(c)"><span class="icon text-[18px]">edit</span>{{ t('common.edit') }}</button>
+            <button v-if="auth.isAdmin" class="btn-danger-soft btn-sm ml-auto" @click="toDelete = c; deleteConfirm = ''"><span class="icon text-[18px]">delete</span>{{ t('common.delete') }}</button>
           </div>
         </article>
       </div>
@@ -176,7 +179,9 @@ const limits = computed(() => settings.data.value?.limits)
     <section>
       <PageHeader :eyebrow="t('settings.systemEyebrow')" :title="t('settings.globalTitle')" />
       <div class="grid gap-6 xl:grid-cols-3">
-        <form class="card card-pad space-y-4 xl:col-span-2" @submit.prevent="saveSettings">
+        <form class="card card-pad xl:col-span-2" @submit.prevent="saveSettings">
+          <p v-if="!auth.isAdmin" class="callout mb-4 flex items-center gap-2 border-l-accent text-body-sm text-ink-variant"><span class="icon text-accent">lock</span>{{ t('settings.adminOnly') }}</p>
+          <fieldset :disabled="!auth.isAdmin" class="space-y-4">
           <div class="flex flex-wrap items-center gap-4 rounded-lg bg-surface-low p-4">
             <div class="min-w-0 flex-1"><p class="text-title-md">{{ t('settings.rateLimit') }}</p><p class="text-body-sm text-ink-variant">{{ t('settings.rateLimitHint') }}</p></div>
             <label class="flex items-center gap-2"><span class="sr-only">{{ t('settings.rateLimit') }}</span><input v-model.number="form.wp_rate_limit" type="number" min="0.5" max="100" step="0.5" class="input mono w-24" /><span class="mono text-muted">req/s</span></label>
@@ -226,7 +231,8 @@ const limits = computed(() => settings.data.value?.limits)
             <div class="min-w-0 flex-1"><p class="text-title-md">{{ t('settings.csvLimits') }}</p><p class="text-body-sm text-ink-variant">{{ t('settings.csvLimitsHint') }}</p></div>
             <span v-if="limits" class="mono rounded-lg border border-border bg-surface px-3 py-2">{{ formatBytes(limits.csv_max_bytes) }} / {{ formatNumber(limits.csv_max_rows) }} {{ t('settings.rows') }}</span>
           </div>
-          <div class="flex justify-end"><button type="submit" class="btn-primary" :disabled="saving"><span class="icon">save</span>{{ t('settings.save') }}</button></div>
+          <div v-if="auth.isAdmin" class="flex justify-end"><button type="submit" class="btn-primary" :disabled="saving"><span class="icon">save</span>{{ t('settings.save') }}</button></div>
+          </fieldset>
         </form>
 
         <aside class="card card-pad space-y-4 self-start">

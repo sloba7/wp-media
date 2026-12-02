@@ -1,0 +1,212 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Design tokens (DESIGN.md). Values are RGB channels so Tailwind opacity modifiers work. */
+@layer base {
+  :root {
+    --c-background: 248 250 252; /* #F8FAFC */
+    --c-surface: 255 255 255;
+    --c-surface-low: 239 244 255; /* #EFF4FF */
+    --c-surface-container: 229 238 255; /* #E5EEFF */
+    --c-border: 226 232 240; /* #E2E8F0 */
+    --c-ink: 15 23 42; /* #0F172A */
+    --c-ink-variant: 69 70 77; /* #45464D */
+    --c-muted: 100 116 139; /* #64748B */
+    --c-accent: 37 99 235; /* #2563EB */
+    --c-accent-hover: 29 78 216;
+    --c-accent-soft: 239 246 255; /* #EFF6FF */
+    --c-primary: 15 23 42;
+    --c-on-primary: 255 255 255;
+    --c-success: 22 163 74;
+    --c-success-soft: 240 253 244;
+    --c-warning: 217 119 6;
+    --c-warning-soft: 255 251 235;
+    --c-danger: 220 38 38;
+    --c-danger-soft: 254 242 242;
+    --c-code: 30 41 59; /* #1E293B */
+    --c-code-ink: 226 232 240;
+    color-scheme: light;
+  }
+  .dark {
+    --c-background: 11 17 32;
+    --c-surface: 17 24 39;
+    --c-surface-low: 24 34 54;
+    --c-surface-container: 30 42 66;
+    --c-border: 41 53 76;
+    --c-ink: 226 232 240;
+    --c-ink-variant: 186 196 212;
+    --c-muted: 140 154 178;
+    --c-accent: 96 140 250;
+    --c-accent-hover: 129 162 252;
+    --c-accent-soft: 25 38 70;
+    --c-primary: 226 232 240;
+    --c-on-primary: 15 23 42;
+    --c-success: 52 199 107;
+    --c-success-soft: 16 44 30;
+    --c-warning: 245 158 11;
+    --c-warning-soft: 51 36 10;
+    --c-danger: 248 92 92;
+    --c-danger-soft: 58 20 24;
+    --c-code: 8 12 24;
+    --c-code-ink: 226 232 240;
+    color-scheme: dark;
+  }
+  html,
+  body {
+    @apply bg-background text-ink font-sans text-body-md antialiased;
+  }
+  :focus-visible {
+    @apply outline-none ring-2 ring-accent ring-offset-1 ring-offset-surface;
+  }
+  [v-cloak] {
+    display: none;
+  }
+}
+
+@layer components {
+  .icon {
+    font-family: 'Material Symbols Outlined';
+    font-weight: normal;
+    font-style: normal;
+    font-size: 20px;
+    line-height: 1;
+    letter-spacing: normal;
+    text-transform: none;
+    display: inline-block;
+    white-space: nowrap;
+    direction: ltr;
+    -webkit-font-smoothing: antialiased;
+    font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    user-select: none;
+  }
+  .icon-fill {
+    font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+  }
+
+  .card {
+    @apply rounded-lg border border-border bg-surface;
+  }
+  .card-pad {
+    @apply p-6;
+  }
+  .eyebrow {
+    @apply text-label-sm uppercase text-muted;
+  }
+  .page-title {
+    @apply text-headline-md text-ink md:text-[28px] md:leading-9;
+  }
+
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-body-md font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 whitespace-nowrap;
+  }
+  .btn-sm {
+    @apply px-3 py-1.5 text-body-sm;
+  }
+  .btn-primary {
+    @apply btn bg-accent text-white hover:bg-accent-hover;
+  }
+  .btn-secondary {
+    @apply btn border border-border bg-surface text-ink hover:bg-surface-low;
+  }
+  .btn-ghost {
+    @apply btn text-ink-variant hover:bg-surface-low hover:text-ink;
+  }
+  .btn-soft {
+    @apply btn bg-surface-low text-ink hover:bg-surface-container;
+  }
+  .btn-danger {
+    @apply btn bg-danger text-white hover:brightness-95;
+  }
+  .btn-danger-soft {
+    @apply btn bg-danger-soft text-danger hover:brightness-95;
+  }
+  .icon-btn {
+    @apply inline-flex h-8 w-8 items-center justify-center rounded-md text-muted transition-colors hover:bg-surface-low hover:text-ink;
+  }
+
+  .input {
+    @apply w-full rounded-lg border border-border bg-surface px-3 py-2 text-body-md text-ink placeholder:text-muted focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20 disabled:opacity-60;
+  }
+  .select {
+    @apply input appearance-none bg-[length:18px] bg-[right_0.6rem_center] bg-no-repeat pr-9;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%2364748B'%3E%3Cpath d='M7 10l5 5 5-5z'/%3E%3C/svg%3E");
+  }
+  .checkbox {
+    @apply h-4 w-4 cursor-pointer rounded border-border text-accent accent-[rgb(var(--c-accent))];
+  }
+  .field-label {
+    @apply mb-1 block text-label-md uppercase text-ink-variant;
+  }
+
+  .badge {
+    @apply inline-flex items-center gap-1 rounded px-2 py-0.5 text-label-sm uppercase whitespace-nowrap;
+  }
+  .badge-neutral {
+    @apply badge bg-surface-low text-ink-variant;
+  }
+  .badge-accent {
+    @apply badge bg-accent-soft text-accent;
+  }
+  .badge-success {
+    @apply badge bg-success-soft text-success;
+  }
+  .badge-warning {
+    @apply badge bg-warning-soft text-warning;
+  }
+  .badge-danger {
+    @apply badge bg-danger-soft text-danger;
+  }
+
+  .callout {
+    @apply rounded-lg border border-border border-l-4 bg-surface p-4;
+  }
+
+  .table {
+    @apply w-full border-collapse text-left text-body-md;
+  }
+  .table th {
+    @apply bg-surface-low px-4 py-3 text-label-md uppercase text-ink-variant;
+  }
+  .table td {
+    @apply border-t border-border px-4 py-3 align-middle;
+  }
+  .table tbody tr {
+    @apply transition-colors hover:bg-background;
+  }
+
+  .mono {
+    @apply font-mono text-mono-sm;
+  }
+  .code-block {
+    @apply overflow-auto rounded-lg bg-code p-4 font-mono text-mono-sm text-code-ink;
+  }
+  .kbd {
+    @apply whitespace-nowrap rounded border border-border bg-surface-low px-1.5 py-0.5 font-mono text-[11px] text-muted;
+  }
+}
+
+.fade-enter-active,
+.fade-leave-active {
+  transition: opacity 0.15s ease;
+}
+.fade-enter-from,
+.fade-leave-to {
+  opacity: 0;
+}
+.slide-enter-active,
+.slide-leave-active {
+  transition: transform 0.2s ease;
+}
+.slide-enter-from,
+.slide-leave-to {
+  transform: translateX(100%);
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
